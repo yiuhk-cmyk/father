@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>夢中父親：回憶問答</title>
+    
+
+<script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 新增：夢境背景動畫 */
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: linear-gradient(-45deg, #1A202C, #2D3748, #1A202C, #3A475B);
+            background-size: 400% 400%;
+            animation: gradient-animation 15s ease infinite;
+            color: #d1d5db; /* 柔和的淺灰色文字 */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            /* 修正：移除 overflow: hidden; 允許內容超出螢幕時可以滾動 */
+            position: relative;
+            padding: 2rem 0; /* 增加頂部和底部的內邊距，確保內容不會緊貼邊緣 */
+        }
+
+        /* 新增：輕微粒子效果（可選，如果需要更複雜的夢境感） */
+        .dream-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.03) 0%, rgba(26, 32, 44, 0.7) 70%);
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .game-card {
+            background-color: rgba(33, 39, 56, 0.85); /* 半透明背景，能透出夢境動畫 */
+            border-radius: 2rem; /* 更圓潤 */
+            padding: 2.5rem;
+            max-width: 600px;
+            width: 90%;
+            /* 柔和的夢境光暈效果 */
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.8), 0 0 60px rgba(165, 180, 252, 0.25); 
+            transition: all 0.5s ease-in-out;
+            border: 1px solid rgba(71, 85, 105, 0.4); /* 更柔和的邊框 */
+            position: relative; /* 確保內容在疊層之上 */
+            z-index: 2;
+        }
+
+        /* 標題和重點文字使用柔和的薰衣草色，代表夢中的微光 */
+        .thematic-accent {
+            color: #a5b4fc; 
+            text-shadow: 0 0 10px rgba(165, 180, 252, 0.6); /* 柔和光暈 */
+        }
+
+        .question-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            text-align: left;
+            border: 2px solid rgba(79, 70, 229, 0.6); /* 半透明邊框 */
+            background-color: rgba(49, 62, 94, 0.7); /* 選項底色更融入卡片，半透明 */
+            color: #d1d5db;
+        }
+
+        .question-option:hover {
+            transform: translateY(-3px) scale(1.02);
+            background-color: rgba(74, 85, 104, 0.8); /* 懸停時的淺灰藍 */
+            box-shadow: 0 8px 20px rgba(165, 180, 252, 0.3);
+        }
+        
+        /* 修正正確/錯誤選項的強調色，保持夢幻感 */
+        .correct {
+            background-color: rgba(16, 185, 129, 0.8) !important; /* 翡翠綠 (Correct) */
+            border-color: rgba(5, 150, 105, 0.8) !important;
+            color: #fff !important;
+            pointer-events: none;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.5);
+        }
+
+        .incorrect {
+            background-color: rgba(239, 68, 68, 0.8) !important; /* 紅色 (Incorrect) */
+            border-color: rgba(220, 38, 38, 0.8) !important;
+            pointer-events: none;
+            box-shadow: 0 0 15px rgba(239, 68, 68, 0.5);
+        }
+
+        /* 按鈕樣式 (調整為深沉的藍色系，帶光暈) */
+        .primary-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.4), 0 0 20px rgba(79, 70, 229, 0.3);
+            background-color: rgba(79, 70, 229, 0.8); /* Indigo，半透明 */
+            text-shadow: 0 0 5px rgba(255,255,255,0.3);
+        }
+        .primary-button:hover {
+            transform: translateY(-2px) scale(1.02);
+            box-shadow: 0 12px 25px rgba(79, 70, 229, 0.4), 0 0 30px rgba(79, 70, 229, 0.5);
+            background-color: rgba(67, 56, 202, 0.9); /* Darker Indigo */
+        }
+        
+        /* 結局的感悟文字使用金色/黃色，代表醒覺的希望之光，帶光暈 */
+        .end-accent {
+            color: #fcd34d;
+            text-shadow: 0 0 15px rgba(252, 211, 77, 0.7);
+        }
+
+        /* 新增：結局頁面感悟文字樣式，不再是方框 */
+        .end-quote {
+            font-style: italic;
+            color: #e0e7ff; /* 淺藍色，更柔和 */
+            font-size: 1.25rem;
+            line-height: 1.8;
+            margin-top: 2rem;
+            padding: 1rem;
+            border-left: 4px solid #a5b4fc; /* 左側柔和邊條 */
+            text-align: center; /* 居中 */
+        }
+
+        /* 圖片容器與載入中狀態 */
+        #image-container {
+            margin-top: 2rem;
+            margin-bottom: 2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 200px; /* 確保載入時有高度 */
+            border: 1px solid rgba(71, 85, 105, 0.3); /* 柔和邊框 */
+            border-radius: 1.5rem; /* 更圓潤 */
+            background-color: rgba(33, 39, 56, 0.6); /* 半透明背景 */
+            overflow: hidden;
+        }
+
+        #thematic-image {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 1.25rem; /* 與容器匹配的圓潤邊角 */
+            object-fit: contain; /* 確保圖片完整顯示 */
+            box-shadow: 0 0 20px rgba(165, 180, 252, 0.1); /* 圖片柔和光暈 */
+        }
+    </style>
+</head>
+<body>
+    
+
+<div class="dream-overlay"></div>
+
+    <div id="game-card" class="game-card">
+
+        
+
+<h1 class="text-3xl font-bold mb-6 thematic-accent text-center border-b pb-3 border-gray-600">
+            《夢中的父親》：回憶問答
+        </h1>
+
+        
+
+<div id="start-screen" class="text-center">
+            <!-- 新增文章篇名 -->
+            <h2 class="text-xl font-semibold mb-3 text-gray-400">
+                文章篇名：<span class="thematic-accent">《夢中的父親》</span>
+            </h2>
+            <p class="text-lg mb-8">
+                請透過回答**五個**問題，重溫故事中父女間的隔閡、鄉愁與最終的感悟。
+            </p>
+            <button id="start-button" class="primary-button text-white font-bold py-3 px-6 rounded-full">
+                開始回憶
+            </button>
+        </div>
+
+        
+
+<div id="quiz-screen" class="hidden">
+            <p id="question-text" class="text-xl mb-6 font-semibold"></p>
+            
+            <div id="options-container" class="space-y-4 mb-6">
+                
+
+</div>
+
+            <div id="feedback-area" class="h-8 mb-4 text-center">
+                
+
+</div>
+
+            <div class="flex justify-between items-center">
+                <p id="progress" class="text-sm text-gray-400">問題 1/5</p>
+                <button id="next-button" class="primary-button text-white font-bold py-2 px-4 rounded-lg"> 
+                    繼續
+                </button>
+            </div>
+        </div>
+
+        
+
+<div id="end-screen" class="hidden text-center">
+            <h2 class="text-3xl font-bold mb-4 end-accent">【最終的感悟】</h2>
+            <p class="text-xl leading-relaxed mb-8">
+                遊子回望父親的故鄉情，最終體悟：<br>
+                **生命有憾，但愛與理解仍在當下。**
+            </p>
+            
+            <!-- 已刪除以下內容：
+            <p class="end-quote">
+                「醒覺自己忽略了年邁的母親，感悟要把握當下，顧念母親。」
+            </p> 
+            -->
+            
+            
+
+<div id="image-container">
+                <div id="loading-spinner" class="animate-spin rounded-full h-10 w-10 border-b-2 border-indigo-300 hidden"></div>
+                <img id="thematic-image" class="hidden max-w-full max-h-full rounded-xl object-contain shadow-lg" alt="夢中的父親意境圖" />
+            </div>
+
+            <p id="final-score" class="mt-8 text-lg text-gray-400">
+                
+
+</p>
+            <button id="restart-button" class="primary-button text-white font-bold py-3 px-6 rounded-full mt-6">
+                重新開始
+            </button>
+        </div>
+
+    </div>
+
+    <script>
+        // --- 遊戲資料 ---
+        const QUESTIONS = [
+            {
+                // Q1: 文章的核心主題是甚麼？ A: 親情
+                text: "文章的核心主題是甚麼？ (雖然旁及故鄉情，但主要情感線是...)",
+                options: ["故鄉情", "生死哲學", "親情", "兩代人的隔閡"],
+                answer: "親情" 
+            },
+            {
+                // Q2: 誰經常入夢作為引子？ A: 離世的父親
+                text: "故事的引子是誰的形象經常入夢？",
+                options: ["年邁的母親", "父親的故鄉", "離世的父親", "陌生的故人"],
+                answer: "離世的父親"
+            },
+            {
+                // Q3: 父親在夢中的身影有甚麼最突出的特點？ A: 沉默、抽菸 (修正題目，避免包含答案)
+                text: "在夢中，父親的身影主要以哪兩種行為呈現其難以捉摸的形象？",
+                options: ["孤單、飲酒", "忙碌、低頭", "焦慮、踱步", "沉默、抽菸"],
+                answer: "沉默、抽菸"
+            },
+            {
+                // Q4: 作者的悔恨自己甚麼？ A: 未理解父親有家歸不得的傷痛
+                text: "作者在回憶中感到最深沉的悔恨是？",
+                options: ["當年因隔閡而爭吵", "未能表達愛意的不捨", "未理解父親有家歸不得的傷痛", "父親不能歸葬的遺憾"],
+                answer: "未理解父親有家歸不得的傷痛"
+            },
+            {
+                // Q5: 作者最後有甚麼醒覺？ A: 忽略了年老的母親，要珍惜當下 (修正題目和選項，使問題和答案明確配對)
+                text: "故事的結尾，作者將從父親的遺憾中汲取的感悟應用到誰身上，並體悟了甚麼？",
+                options: ["母親；要彌補與父親的隔閡", "自己；要把握當下實現自我價值", "母親；要把握當下，顧念眼前人", "父親；理解其有家歸不得的傷痛"],
+                answer: "母親；要把握當下，顧念眼前人"
+            }
+        ];
+
+        // --- DOM 元素 ---
+        const startScreen = document.getElementById('start-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const endScreen = document.getElementById('end-screen');
+        const startButton = document.getElementById('start-button');
+        const restartButton = document.getElementById('restart-button');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const feedbackArea = document.getElementById('feedback-area');
+        const nextButton = document.getElementById('next-button');
+        const progressDisplay = document.getElementById('progress');
+        const finalScoreDisplay = document.getElementById('final-score');
+        const thematicImage = document.getElementById('thematic-image');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        
+        // --- 遊戲狀態 ---
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let canClick = true;
+        
+        // --- API 相關 ---
+        // 新的圖片生成提示詞，更強調夢境、朦朧與情感
+        const IMAGE_PROMPT = "An ethereal, dreamlike digital painting. Focus on a subtle, silhouetted male figure (father) in the background, possibly with a faint wisp of smoke, blending into a soft, hazy backdrop. In the foreground, a warm, gentle light illuminates a woman's hand (daughter) reaching out towards a softer, more distant light. Use a monochromatic or very muted color palette with soft lavender and deep blues. Emphasize emotional depth, longing, and a sense of nostalgic memory, not overt smoking. Artistic, evocative, melancholic, hopeful.";
+        const IMAGE_MODEL = 'imagen-4.0-generate-001';
+        const API_KEY = ""; // Canvas will provide the key at runtime
+
+        // --- 事件監聽 ---
+        startButton.addEventListener('click', startGame);
+        nextButton.addEventListener('click', nextQuestion);
+        restartButton.addEventListener('click', startGame);
+
+        // 帶有指數退避機制的 Fetch 函數
+        async function exponentialBackoffFetch(url, options, maxRetries = 5) {
+            let attempt = 0;
+            while (attempt < maxRetries) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        // For 429 errors (Too Many Requests), wait and retry
+                        if (response.status === 429 && attempt < maxRetries - 1) {
+                            throw new Error('Rate limit exceeded');
+                        }
+                        // For other HTTP errors, throw immediately
+                        throw new Error(`HTTP error! status: ${response.status}`);
+                    }
+                    return response;
+                } catch (error) {
+                    if (error.message === 'Rate limit exceeded') {
+                        attempt++;
+                        const delay = Math.pow(2, attempt) * 1000 + Math.random() * 1000;
+                        await new Promise(resolve => setTimeout(resolve, delay));
+                    } else {
+                        throw error;
+                    }
+                }
+            }
+            throw new Error('Max retries reached');
+        }
+
+        // 圖片生成函數
+        async function generateImage() {
+            loadingSpinner.classList.remove('hidden');
+            thematicImage.classList.add('hidden');
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${IMAGE_MODEL}:predict?key=${API_KEY}`;
+            const payload = { 
+                instances: { prompt: IMAGE_PROMPT }, 
+                parameters: { "sampleCount": 1 } 
+            };
+            
+            try {
+                const response = await exponentialBackoffFetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const result = await response.json();
+
+                if (result.predictions && result.predictions.length > 0 && result.predictions[0].bytesBase64Encoded) {
+                    const base64Data = result.predictions[0].bytesBase64Encoded;
+                    const imageUrl = `data:image/png;base64,${base64Data}`;
+                    
+                    thematicImage.src = imageUrl;
+                    thematicImage.classList.remove('hidden');
+                    loadingSpinner.classList.add('hidden');
+                } else {
+                    console.error("Image generation failed or response format incorrect.", result);
+                    loadingSpinner.classList.add('hidden');
+                    // 顯示佔位符錯誤訊息
+                    thematicImage.src = 'https://placehold.co/400x256/374151/9ca3af?text=圖片載入失敗';
+                    thematicImage.classList.remove('hidden');
+                }
+            } catch (error) {
+                console.error("Error generating image:", error);
+                loadingSpinner.classList.add('hidden');
+                // 顯示佔位符錯誤訊息
+                thematicImage.src = 'https://placehold.co/400x256/374151/9ca3af?text=網絡錯誤或API超時';
+                thematicImage.classList.remove('hidden');
+            }
+        }
+
+        // --- 遊戲流程函數 ---
+
+        function startGame() {
+            // 重置狀態
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            // 重置圖片狀態
+            thematicImage.src = '';
+            thematicImage.classList.add('hidden');
+            loadingSpinner.classList.add('hidden');
+            
+            // 切換畫面
+            startScreen.classList.add('hidden');
+            endScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            
+            // 確保按鈕在開始時被隱藏和禁用
+            nextButton.classList.add('hidden');
+            nextButton.setAttribute('disabled', 'true'); 
+            
+            feedbackArea.textContent = '';
+
+            displayQuestion();
+        }
+
+        function displayQuestion() {
+            if (currentQuestionIndex >= QUESTIONS.length) {
+                showResult();
+                return;
+            }
+
+            const q = QUESTIONS[currentQuestionIndex];
+            questionText.textContent = q.text;
+            optionsContainer.innerHTML = '';
+            feedbackArea.textContent = '';
+            
+            // 確保切換新問題時按鈕被隱藏和禁用
+            nextButton.classList.add('hidden');
+            nextButton.setAttribute('disabled', 'true'); 
+            canClick = true; // 重新啟用點擊
+
+            // 更新進度
+            progressDisplay.textContent = `問題 ${currentQuestionIndex + 1}/${QUESTIONS.length}`;
+
+            // 創建選項按鈕
+            q.options.forEach(option => {
+                const button = document.createElement('button');
+                button.textContent = option;
+                // 調整按鈕類名以配合新的主題顏色
+                button.className = 'question-option w-full py-3 px-4 rounded-xl transition duration-300';
+                button.addEventListener('click', () => checkAnswer(button, option, q.answer));
+                optionsContainer.appendChild(button);
+            });
+        }
+
+        function checkAnswer(selectedButton, selectedOption, correctAnswer) {
+            if (!canClick) return; // 如果已經回答，則阻止再次點擊
+            canClick = false; // 禁用所有選項
+
+            // 禁用所有按鈕的點擊事件
+            Array.from(optionsContainer.children).forEach(btn => btn.removeEventListener('click', checkAnswer));
+
+            if (selectedOption === correctAnswer) {
+                selectedButton.classList.add('correct');
+                feedbackArea.textContent = '正確！這是回憶的關鍵片段。';
+                score++;
+            } else {
+                selectedButton.classList.add('incorrect');
+                // 標示正確答案
+                Array.from(optionsContainer.children).find(btn => btn.textContent === correctAnswer).classList.add('correct');
+                feedbackArea.textContent = '錯誤。再回想一下這段回憶吧...';
+            }
+
+            // 顯示並啟用「繼續」按鈕
+            nextButton.classList.remove('hidden'); // 移除隱藏類別
+            nextButton.removeAttribute('disabled'); // 移除禁用屬性
+        }
+
+        function nextQuestion() {
+            // 清除上一題的回饋和樣式
+            feedbackArea.textContent = '';
+            
+            // 在進入下一題流程前，確保按鈕被隱藏和禁用
+            nextButton.classList.add('hidden');
+            nextButton.setAttribute('disabled', 'true'); 
+            
+            Array.from(optionsContainer.children).forEach(btn => {
+                // 重設為初始的選項樣式
+                btn.className = 'question-option w-full py-3 px-4 rounded-xl transition duration-300';
+            });
+
+            currentQuestionIndex++;
+            displayQuestion();
+        }
+
+        function showResult() {
+            quizScreen.classList.add('hidden');
+            endScreen.classList.remove('hidden');
+            
+            finalScoreDisplay.textContent = `您的得分：${score} / ${QUESTIONS.length}`;
+            
+            // 在結果頁面顯示時生成圖片
+            generateImage();
+        }
+
+        // 初始化
+        window.onload = startGame; 
+        
+    </script>
+</body>
+</html>
